@@ -7,6 +7,7 @@
 Swagger: http://localhost:8000/docs
 """
 
+from contextlib import asynccontextmanager
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -35,12 +36,13 @@ from models import (
     UserOut,
 )
 
-app = FastAPI(title="Task Tracker API", version="0.1.0")
-
-
-@app.on_event("startup")
-def on_startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     init_db()
+    yield
+
+
+app = FastAPI(title="Task Tracker API", version="0.1.0", lifespan=lifespan)
 
 
 # --------------------------------------------------------------------- auth
@@ -115,7 +117,7 @@ def get_board(board_id: int, user: User = Depends(get_current_user), db: Session
 @app.delete("/boards/{board_id}", status_code=204, tags=["boards"])
 def delete_board(board_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     board = _get_own_board(board_id, user, db)
-    db.query(Task).filter(Task.board_id == board.id).delete()
+    # Задачи удаляет каскад на уровне БД (ForeignKey ondelete=CASCADE)
     db.delete(board)
     db.commit()
 

@@ -8,7 +8,7 @@ from datetime import date
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, Date, Integer, String
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -34,18 +34,23 @@ class Board(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     title: Mapped[str] = mapped_column(String(200))
-    owner_id: Mapped[int] = mapped_column(Integer, index=True)
+    # FK с каскадом: при удалении пользователя его доски удаляются сами
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
 
 
 class Task(Base):
     __tablename__ = "tasks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    board_id: Mapped[int] = mapped_column(Integer, index=True)
+    # FK с каскадом: при удалении доски её задачи удаляются сами
+    board_id: Mapped[int] = mapped_column(ForeignKey("boards.id", ondelete="CASCADE"), index=True)
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[Optional[str]] = mapped_column(String(2000), nullable=True)
     status: Mapped[str] = mapped_column(String(20), default="todo")
-    assignee_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # Если исполнитель удаляется — задача остаётся, просто без исполнителя
+    assignee_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
     deadline: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
 
 
