@@ -1,6 +1,6 @@
 # Task Tracker API
 
-Упрощённый прототип трекера задач на **FastAPI + SQLAlchemy + PostgreSQL**.
+Трекер задач на **FastAPI + SQLAlchemy + PostgreSQL**.
 Домен: пользователь → доски → задачи.
 
 Сделан в стиле reference-проекта (`restful_async_app`): плоская структура,
